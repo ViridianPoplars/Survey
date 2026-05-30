@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survey</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 40px;
+      max-width: 580px;
+      width: 100%;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 32px; line-height: 1.6; }
+
+    .field { margin-bottom: 22px; }
+    .field.hidden { display: none; }
+
+    label.field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #111;
+      margin-bottom: 6px;
+    }
+
+    .optional { font-weight: 400; color: #999; font-size: 13px; }
+    .hint { font-size: 12px; color: #888; margin-top: 5px; line-height: 1.5; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="tel"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111;
+      background: #fff;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #555;
+    }
+
+    textarea { resize: vertical; min-height: 72px; }
+
+    .options { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111;
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s;
+      font-weight: 400;
+      user-select: none;
+    }
+
+    .opt-label:hover { background: #f9f9f9; border-color: #bbb; }
+    .opt-label input { accent-color: #111; flex-shrink: 0; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .group-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin: 14px 0 8px;
+    }
+    .group-label:first-child { margin-top: 0; }
+
+    .divider { border: none; border-top: 1px solid #eee; margin: 28px 0; }
+
+    .decline-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+    .decline-link:hover { color: #555; }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-family: inherit;
+    }
+    button[type="submit"]:hover:not(:disabled) { background: #333; }
+    button[type="submit"]:disabled { background: #999; cursor: not-allowed; }
+
+    #status { margin-top: 14px; font-size: 14px; text-align: center; min-height: 20px; }
+    .status-ok  { color: #2a7a2a; }
+    .status-err { color: #b00020; }
+
+    .privacy-note {
+      margin-top: 18px;
+      font-size: 13px;
+      color: #555;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .privacy-note a { color: #333; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Survey</h1>
+  <p class="subtitle">Your responses are kept private.</p>
+
+  <form id="survey-form" novalidate>
+
+    <!-- 1. CONTACT INFO -->
+    <div class="field" id="field-contact">
+      <label class="field-label">The most important thing is that we make contact with you directly. Someone from our organization will contact you using the following:</label>
+      <p class="hint" style="margin-bottom:12px">Select all that apply and enter your details for each.</p>
+      <div class="options">
+        <label class="opt-label"><input type="checkbox" name="contact_method" value="Email"> Email</label>
+        <div class="field hidden contact-detail-wrap" id="contact-detail-Email" style="margin: 4px 0 8px 28px">
+          <input type="text" name="contact_detail_Email" placeholder="your@email.com">
+          <p class="hint">Please check your spam/junk folder if you don't hear from us — our message may land there.</p>
+        </div>
+        <label class="opt-label"><input type="checkbox" name="contact_method" value="Discord"> Discord</label>
+        <div class="field hidden contact-detail-wrap" id="contact-detail-Discord" style="margin: 4px 0 8px 28px">
+          <input type="text" name="contact_detail_Discord" placeholder="username">
+          <p class="hint">Please make sure your privacy settings allow friend requests from users you don't share a server with, so we are able to reach you.</p>
+        </div>
+        <label class="opt-label"><input type="checkbox" name="contact_method" value="Telegram"> Telegram</label>
+        <div class="field hidden contact-detail-wrap" id="contact-detail-Telegram" style="margin: 4px 0 8px 28px">
+          <input type="text" name="contact_detail_Telegram" placeholder="@username">
+          <p class="hint">Make sure you can receive messages from people not in your contacts. In Settings → Privacy, set "Who can message me" to Everyone or My Contacts if we're not already connected.</p>
+        </div>
+        <label class="opt-label"><input type="checkbox" name="contact_method" value="Signal"> Signal</label>
+        <div class="field hidden contact-detail-wrap" id="contact-detail-Signal" style="margin: 4px 0 8px 28px">
+          <input type="text" name="contact_detail_Signal" placeholder="Phone number linked to Signal">
+          <p class="hint">Enter the phone number registered to your Signal account. Make sure Note to Self notifications are on so you notice our first message.</p>
+        </div>
+        <label class="opt-label"><input type="checkbox" name="contact_method" value="Element"> Element</label>
+        <div class="field hidden contact-detail-wrap" id="contact-detail-Element" style="margin: 4px 0 8px 28px">
+          <input type="text" name="contact_detail_Element" placeholder="@username:matrix.org">
+          <p class="hint">Include your full Matrix ID (e.g. @you:matrix.org). Check that you accept direct messages from users outside your rooms — go to Settings → Security & Privacy → allow DMs from anyone.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1a. PHONE NUMBER (optional, for rescheduling) -->
+    <div class="field" style="margin-top:18px">
+      <label class="field-label" for="phone_number">Phone Number <span class="optional">(optional)</span></label>
+      <input type="text" id="phone_number" name="phone_number" placeholder="+1 555 000 0000">
+
+    </div>
+
+    <!-- 1b. INITIAL OUTREACH DATE -->
+    <div class="field" id="field-outreach-date" style="margin-top:18px">
+      <label class="field-label" for="outreach_date">Select a Date for Your First Appointment:</label>
+      <input type="date" id="outreach_date" name="outreach_date">
+    </div>
+
+    <hr class="divider">
+
+    <p class="hint" style="margin-bottom:20px; font-size:13px; color:#555; line-height:1.6;">We respect your privacy, and we try to collect only information strictly necessary to our activities. We need to know what districts you reside in to know where you can vote, what petitions you can sign, and which meetings you can attend.</p>
+
+    <!-- LOCATION — progressive -->
+    <div class="field" id="field-address">
+      <label class="field-label">Address</label>
+      <textarea id="address" name="address" placeholder="Street address, apartment, etc."></textarea>
+      <button type="button" class="decline-link" id="btn-decline-address">I'd rather not give my full address</button>
+    </div>
+
+    <div class="field hidden" id="field-state">
+      <label class="field-label" for="state">State <span style="color:#b00020">*</span></label>
+      <select id="state" name="state">
+        <option value="" disabled selected>Select your state</option>
+        <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+        <option>Arkansas</option><option>California</option><option>Colorado</option>
+        <option>Connecticut</option><option>Delaware</option><option>Florida</option>
+        <option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+        <option>Illinois</option><option>Indiana</option><option>Iowa</option>
+        <option>Kansas</option><option>Kentucky</option><option>Louisiana</option>
+        <option>Maine</option><option>Maryland</option><option>Massachusetts</option>
+        <option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+        <option>Missouri</option><option>Montana</option><option>Nebraska</option>
+        <option>Nevada</option><option>New Hampshire</option><option>New Jersey</option>
+        <option>New Mexico</option><option>New York</option><option>North Carolina</option>
+        <option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+        <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option>
+        <option>South Carolina</option><option>South Dakota</option><option>Tennessee</option>
+        <option>Texas</option><option>Utah</option><option>Vermont</option>
+        <option>Virginia</option><option>Washington</option><option>West Virginia</option>
+        <option>Wisconsin</option><option>Wyoming</option>
+      </select>
+      <button type="button" class="decline-link" id="btn-back-to-address" style="margin-top:6px">← Go back and enter my address instead</button>
+    </div>
+
+    <div class="field hidden" id="field-county">
+      <label class="field-label" for="county">County</label>
+      <input type="text" id="county" name="county" placeholder="Your county">
+    </div>
+
+    <div class="field hidden" id="field-city">
+      <label class="field-label" for="city">City / Town</label>
+      <input type="text" id="city" name="city" placeholder="Your city or town">
+      <button type="button" class="decline-link" id="btn-decline-city">I'd rather not give my city / town</button>
+    </div>
+
+    <div class="field hidden" id="field-house-district">
+      <label class="field-label" for="house_district">Congressional District (US House of Representatives)</label>
+      <input type="text" id="house_district" name="house_district" placeholder="e.g. NY-14 or District 14">
+      <p class="hint">Not sure? Look it up at <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">house.gov</a></p>
+      <button type="button" class="decline-link" id="btn-decline-house">I don't know / prefer not to say</button>
+    </div>
+
+    <div class="field hidden" id="field-state-senate">
+      <label class="field-label" for="state_senate_district" id="label-state-senate">State Senate District</label>
+      <input type="text" id="state_senate_district" name="state_senate_district" placeholder="e.g. District 5">
+      <button type="button" class="decline-link" id="btn-decline-senate">I don't know / prefer not to say</button>
+    </div>
+
+    <div class="field hidden" id="field-state-house">
+      <label class="field-label" for="state_house_district" id="label-state-house">State House District</label>
+      <input type="text" id="state_house_district" name="state_house_district" placeholder="e.g. District 12">
+      <button type="button" class="decline-link" id="btn-decline-state-house">I don't know / prefer not to say</button>
+    </div>
+
+    <hr class="divider">
+
+    <!-- PARTICIPATION -->
+    <div class="field">
+      <label class="field-label">Finally, what are you willing to do?</label>
+      <p class="hint" style="margin-bottom:10px">Select all that apply. For each activity you select, you'll be asked about your availability.</p>
+
+      <div class="group-label">Online</div>
+      <div class="options" id="online-options">
+        <label class="opt-label"><input type="checkbox" name="participation" value="Online: Community" data-avail="avail-online-community"> Community</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="Online: Recruiting" data-avail="avail-online-recruiting"> Recruiting</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="Online: Group Meetings / Discussions" data-avail="avail-online-meetings"> Group Meetings / Discussions</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="Online: Petitions/Surveys in Your Area" data-avail="avail-online-petitions"> Petitions/Surveys in Your Area</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="Online: Social Media" data-avail="avail-online-social"> Social Media</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="Online: Volunteer Work" data-avail="avail-online-volunteer"> Volunteer Work</label>
+      </div>
+
+      <!-- Online availability follow-ups -->
+      <div class="field hidden avail-block" id="avail-online-community" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">Online: Community — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_community_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_online_community_days" name="avail_online_community_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_community_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_online_community_hours" name="avail_online_community_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_online_community_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_online_community_other" name="avail_online_community_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-online-petitions" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">Online: Petitions/Surveys in Your Area — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_petitions_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_online_petitions_days" name="avail_online_petitions_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_petitions_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_online_petitions_hours" name="avail_online_petitions_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_online_petitions_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_online_petitions_other" name="avail_online_petitions_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-online-recruiting" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">Online: Recruiting — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_recruiting_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_online_recruiting_days" name="avail_online_recruiting_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_recruiting_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_online_recruiting_hours" name="avail_online_recruiting_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_online_recruiting_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_online_recruiting_other" name="avail_online_recruiting_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-online-meetings" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">Online: Group Meetings / Discussions — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_meetings_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_online_meetings_days" name="avail_online_meetings_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_meetings_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_online_meetings_hours" name="avail_online_meetings_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_online_meetings_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_online_meetings_other" name="avail_online_meetings_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-online-social" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">Online: Social Media — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_social_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_online_social_days" name="avail_online_social_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_social_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_online_social_hours" name="avail_online_social_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_online_social_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_online_social_other" name="avail_online_social_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-online-volunteer" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">Online: Volunteer Work — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_volunteer_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_online_volunteer_days" name="avail_online_volunteer_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_online_volunteer_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_online_volunteer_hours" name="avail_online_volunteer_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_online_volunteer_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_online_volunteer_other" name="avail_online_volunteer_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="group-label" style="margin-top:20px">In-Person</div>
+      <div class="options" id="inperson-options">
+        <label class="opt-label"><input type="checkbox" name="participation" value="In-Person: Community" data-avail="avail-inperson-community"> Community</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="In-Person: Recruiting" data-avail="avail-inperson-recruiting"> Recruiting</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="In-Person: Group Meetings / Discussions" data-avail="avail-inperson-meetings"> Group Meetings / Discussions</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="In-Person: Petitions/Surveys in Your Area" data-avail="avail-inperson-petitions"> Petitions/Surveys in Your Area</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="In-Person: Volunteer Work" data-avail="avail-inperson-volunteer"> Volunteer Work</label>
+        <label class="opt-label"><input type="checkbox" name="participation" value="In-Person: Town Halls / Protests in Your Area" data-avail="avail-inperson-townhalls-protests"> Town Halls / Protests in Your Area</label>
+      </div>
+
+      <!-- In-person availability follow-ups -->
+      <div class="field hidden avail-block" id="avail-inperson-community" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">In-Person: Community — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_community_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_inperson_community_days" name="avail_inperson_community_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_community_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_inperson_community_hours" name="avail_inperson_community_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_inperson_community_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_inperson_community_other" name="avail_inperson_community_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-inperson-petitions" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">In-Person: Petitions/Surveys in Your Area — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_petitions_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_inperson_petitions_days" name="avail_inperson_petitions_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_petitions_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_inperson_petitions_hours" name="avail_inperson_petitions_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_inperson_petitions_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_inperson_petitions_other" name="avail_inperson_petitions_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-inperson-recruiting" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">In-Person: Recruiting — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_recruiting_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_inperson_recruiting_days" name="avail_inperson_recruiting_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_recruiting_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_inperson_recruiting_hours" name="avail_inperson_recruiting_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_inperson_recruiting_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_inperson_recruiting_other" name="avail_inperson_recruiting_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-inperson-meetings" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">In-Person: Group Meetings / Discussions — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_meetings_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_inperson_meetings_days" name="avail_inperson_meetings_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_meetings_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_inperson_meetings_hours" name="avail_inperson_meetings_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_inperson_meetings_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_inperson_meetings_other" name="avail_inperson_meetings_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-inperson-volunteer" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">In-Person: Volunteer Work — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_volunteer_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_inperson_volunteer_days" name="avail_inperson_volunteer_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_volunteer_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_inperson_volunteer_hours" name="avail_inperson_volunteer_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_inperson_volunteer_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_inperson_volunteer_other" name="avail_inperson_volunteer_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+      <div class="field hidden avail-block" id="avail-inperson-townhalls-protests" style="margin-top:14px; padding:14px; background:#f9f9f9; border-radius:8px;">
+        <p class="group-label" style="margin-top:0">In-Person: Town Halls / Protests in Your Area — Availability</p>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_townhalls_protests_days">Available for this Activity on these Days of the Week:</label>
+          <textarea id="avail_inperson_townhalls_protests_days" name="avail_inperson_townhalls_protests_days" placeholder="e.g. Monday, Wednesday, weekends…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="field-label" for="avail_inperson_townhalls_protests_hours">Available for this Activity between these Hours:</label>
+          <textarea id="avail_inperson_townhalls_protests_hours" name="avail_inperson_townhalls_protests_hours" placeholder="e.g. evenings after 6pm, mornings 9–11am…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label" for="avail_inperson_townhalls_protests_other">Other Availability Information for this Activity: <span class="optional">(optional)</span></label>
+          <textarea id="avail_inperson_townhalls_protests_other" name="avail_inperson_townhalls_protests_other" placeholder="e.g. not available during school holidays…"></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <button type="submit" id="submit-btn">Submit response</button>
+    <div id="status"></div>
+    <p class="privacy-note">Questions, concerns, or need help? Contact us at: <a href="mailto:ViridianPoplars@proton.me">ViridianPoplars@proton.me</a></p>
+
+  </form>
+</div>
+
+<script>
+// ── CONFIG — fill these in before deploying ───────────────────────────────────
+const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
+PASTE_YOUR_PUBLIC_KEY_HERE
+-----END PUBLIC KEY-----`;
+
+const SERVER_URL = "https://formspree.io/f/mdajvgdq";
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const show = id => document.getElementById(id).classList.remove("hidden");
+const hide = id => document.getElementById(id).classList.add("hidden");
+
+// ── CONTACT METHOD ────────────────────────────────────────────────────────────
+document.querySelectorAll('input[name="contact_method"]').forEach(cb => {
+  cb.addEventListener("change", () => {
+    const key = cb.value.replace(/\s+/g, "_");
+    const wrap = document.getElementById("contact-detail-" + key);
+    if (!wrap) return;
+    if (cb.checked) {
+      wrap.classList.remove("hidden");
+      wrap.querySelector("input").focus();
+    } else {
+      wrap.classList.add("hidden");
+      wrap.querySelector("input").value = "";
+    }
+    checkLocationComplete();
+  });
+});
+
+// Re-check submit eligibility when contact detail inputs change
+document.querySelectorAll('.contact-detail-wrap input').forEach(input => {
+  input.addEventListener("input", checkLocationComplete);
+});
+
+// ── AVAILABILITY FOLLOW-UPS ───────────────────────────────────────────────────
+document.querySelectorAll('input[name="participation"]').forEach(cb => {
+  cb.addEventListener("change", () => {
+    const targetId = cb.getAttribute("data-avail");
+    if (!targetId) return;
+    if (cb.checked) {
+      show(targetId);
+    } else {
+      hide(targetId);
+    }
+  });
+});
+
+// ── LOCATION PROGRESSIVE ──────────────────────────────────────────────────────
+
+function checkLocationComplete() {
+  const addressFilled   = document.getElementById("address").value.trim();
+  const stateVisible    = !document.getElementById("field-state").classList.contains("hidden");
+  const stateFilled     = document.getElementById("state").value;
+  const countyVisible   = !document.getElementById("field-county").classList.contains("hidden");
+  const countyFilled    = document.getElementById("county").value.trim();
+  const houseVisible    = !document.getElementById("field-house-district").classList.contains("hidden");
+  const houseFilled     = document.getElementById("house_district").value.trim();
+  const senateVisible   = !document.getElementById("field-state-senate").classList.contains("hidden");
+  const senateFilled    = document.getElementById("state_senate_district").value.trim();
+  const stateHouseVisible = !document.getElementById("field-state-house").classList.contains("hidden");
+  const stateHouseFilled  = document.getElementById("state_house_district").value.trim();
+
+  // Need address OR (state + county + house + senate/stateHouse all answered/visible+filled)
+  const districtsDone = stateVisible && stateFilled &&
+    (!countyVisible || countyFilled) &&
+    (!houseVisible  || houseFilled || document.getElementById("field-house-district").dataset.skipped) &&
+    (!senateVisible || senateFilled || document.getElementById("field-state-senate").dataset.skipped) &&
+    (!stateHouseVisible || stateHouseFilled || document.getElementById("field-state-house").dataset.skipped);
+
+  const locationOk = addressFilled || districtsDone;
+
+  // At least one contact method checked with a non-empty detail filled in
+  const contactOk = [...document.querySelectorAll('input[name="contact_method"]:checked')].some(cb => {
+    const key = cb.value.replace(/\s+/g, "_");
+    const input = document.querySelector(`input[name="contact_detail_${key}"]`);
+    return input && input.value.trim();
+  });
+
+  document.getElementById("submit-btn").disabled = !(locationOk || contactOk);
+}
+
+// Address filled → hide downstream location fields
+document.getElementById("address").addEventListener("input", function () {
+  if (this.value.trim()) {
+    ["field-state","field-county","field-city",
+     "field-house-district","field-state-senate","field-state-house"]
+      .forEach(hide);
+  }
+  checkLocationComplete();
+});
+
+// Address declined → show state, hide address field
+document.getElementById("btn-decline-address").addEventListener("click", () => {
+  document.getElementById("address").value = "";
+  hide("field-address");
+  show("field-state");
+  checkLocationComplete();
+});
+
+// Back to address
+document.getElementById("btn-back-to-address").addEventListener("click", () => {
+  ["field-state","field-county","field-city",
+   "field-house-district","field-state-senate","field-state-house"].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.add("hidden");
+    delete el.dataset.skipped;
+  });
+  document.getElementById("state").value = "";
+  document.getElementById("county").value = "";
+  document.getElementById("city").value = "";
+  document.getElementById("house_district").value = "";
+  document.getElementById("state_senate_district").value = "";
+  document.getElementById("state_house_district").value = "";
+  show("field-address");
+  checkLocationComplete();
+});
+
+// State selected → show county + handle Nebraska
+document.getElementById("state").addEventListener("change", function () {
+  show("field-county");
+  if (this.value === "Nebraska") {
+    hide("field-state-senate");
+    document.getElementById("label-state-house").textContent = "Legislative District";
+    document.getElementById("state_house_district").placeholder = "e.g. District 3";
+  } else {
+    document.getElementById("label-state-senate").textContent = "State Senate District";
+    document.getElementById("label-state-house").textContent  = "State House District";
+    document.getElementById("state_house_district").placeholder = "e.g. District 12";
+  }
+  checkLocationComplete();
+});
+
+// County answered → city
+document.getElementById("county").addEventListener("input", function () {
+  if (this.value.trim()) show("field-city");
+  checkLocationComplete();
+});
+
+// City answered or declined → US House district
+function afterCity() { show("field-house-district"); }
+document.getElementById("city").addEventListener("input", function () {
+  if (this.value.trim()) afterCity();
+  checkLocationComplete();
+});
+document.getElementById("btn-decline-city").addEventListener("click", () => {
+  document.getElementById("city").value = "";
+  afterCity();
+  checkLocationComplete();
+});
+
+// US House answered or declined → state senate (or legislative for NE)
+function afterHouse() {
+  const state = document.getElementById("state").value;
+  if (state === "Nebraska") {
+    hide("field-state-senate");
+    show("field-state-house");
+  } else {
+    show("field-state-senate");
+  }
+}
+document.getElementById("house_district").addEventListener("input", function () {
+  if (this.value.trim()) afterHouse();
+  checkLocationComplete();
+});
+document.getElementById("btn-decline-house").addEventListener("click", () => {
+  document.getElementById("house_district").value = "";
+  document.getElementById("field-house-district").dataset.skipped = "1";
+  afterHouse();
+  checkLocationComplete();
+});
+
+// State senate answered or declined → state house
+function afterSenate() { show("field-state-house"); }
+document.getElementById("state_senate_district").addEventListener("input", function () {
+  if (this.value.trim()) afterSenate();
+  checkLocationComplete();
+});
+document.getElementById("btn-decline-senate").addEventListener("click", () => {
+  document.getElementById("state_senate_district").value = "";
+  document.getElementById("field-state-senate").dataset.skipped = "1";
+  afterSenate();
+  checkLocationComplete();
+});
+
+// State house answered or declined → done
+document.getElementById("state_house_district").addEventListener("input", function () {
+  checkLocationComplete();
+});
+document.getElementById("btn-decline-state-house").addEventListener("click", () => {
+  document.getElementById("state_house_district").value = "";
+  document.getElementById("field-state-house").dataset.skipped = "1";
+  checkLocationComplete();
+});
+
+// Initial state: submit disabled until location complete
+checkLocationComplete();
+
+// ── CRYPTO ────────────────────────────────────────────────────────────────────
+function pemToArrayBuffer(pem) {
+  const b64 = pem
+    .replace(/-----BEGIN PUBLIC KEY-----/, "")
+    .replace(/-----END PUBLIC KEY-----/, "")
+    .replace(/\s/g, "");
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+
+async function importRsaPublicKey(pem) {
+  return crypto.subtle.importKey(
+    "spki", pemToArrayBuffer(pem),
+    { name: "RSA-OAEP", hash: "SHA-256" },
+    false, ["encrypt"]
+  );
+}
+
+async function encryptPayload(plaintext) {
+  const aesKey = await crypto.subtle.generateKey(
+    { name: "AES-GCM", length: 256 }, true, ["encrypt"]
+  );
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv }, aesKey,
+    new TextEncoder().encode(plaintext)
+  );
+  const rawAes = await crypto.subtle.exportKey("raw", aesKey);
+  const rsaKey = await importRsaPublicKey(PUBLIC_KEY_PEM);
+  const encKey = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, rsaKey, rawAes);
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  return JSON.stringify({ key: b64(encKey), iv: b64(iv), ct: b64(ct) });
+}
+
+// ── SUBMISSION ────────────────────────────────────────────────────────────────
+document.getElementById("survey-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn    = document.getElementById("submit-btn");
+  const status = document.getElementById("status");
+
+  // Validation
+  const contactMethods = [...document.querySelectorAll('input[name="contact_method"]:checked')]
+    .map(cb => cb.value);
+  const contactDetails = Object.fromEntries(
+    contactMethods.map(m => {
+      const key = m.replace(/\s+/g, "_");
+      return [m, document.querySelector(`input[name="contact_detail_${key}"]`)?.value.trim() || ""];
+    })
+  );
+  const participation = [...document.querySelectorAll('input[name="participation"]:checked')]
+    .map(cb => cb.value);
+
+  if (!contactMethods.length) {
+    status.textContent = "Please select at least one contact method.";
+    status.className = "status-err"; return;
+  }
+  if (Object.values(contactDetails).some(v => !v)) {
+    status.textContent = "Please enter your details for each selected contact method.";
+    status.className = "status-err"; return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Encrypting…";
+  status.textContent = "";
+  status.className = "";
+
+  try {
+    const payload = {
+      contact_methods:       contactMethods,
+      contact_details:       contactDetails,
+      phone_number:          document.getElementById("phone_number").value.trim(),
+      outreach_date:         document.getElementById("outreach_date").value,
+      address:               document.getElementById("address").value.trim(),
+      state:                 document.getElementById("state").value,
+      county:                document.getElementById("county").value.trim(),
+      city:                  document.getElementById("city").value.trim(),
+      house_district:        document.getElementById("house_district").value.trim(),
+      state_senate_district: document.getElementById("state_senate_district").value.trim(),
+      state_house_district:  document.getElementById("state_house_district").value.trim(),
+      participation,
+      availability: Object.fromEntries(
+        [...document.querySelectorAll('.avail-block:not(.hidden) textarea')]
+          .map(t => [t.name, t.value.trim()])
+      )
+    };
+
+    btn.textContent = "Sending…";
+    const res = await fetch(SERVER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error("Server error " + res.status);
+
+    // Reset form and all progressive fields
+    e.target.reset();
+    document.querySelectorAll('.contact-detail-wrap').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.avail-block').forEach(el => el.classList.add('hidden'));
+    show("field-address");
+    ["field-state","field-county","field-city",
+     "field-house-district","field-state-senate","field-state-house"].forEach(id => {
+      hide(id);
+      delete document.getElementById(id).dataset.skipped;
+    });
+    checkLocationComplete();
+
+    btn.textContent = "Submitted ✓";
+    status.textContent = "Thank you. Your response has been received.";
+    status.className = "status-ok";
+
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.textContent = "Submit response";
+    status.textContent = "Something went wrong. Please try again.";
+    status.className = "status-err";
+  }
+});
+</script>
+</body>
+</html>
